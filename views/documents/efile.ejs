@@ -1,8 +1,19 @@
 <%- include('../partials/html') %>
 
 <head>
-  <%- include('../partials/title-meta', { title: title }) %>
+  <%- include('../partials/title-meta', { title: "E-Filing Workspace" }) %>
   <%- include('../partials/head-css') %>
+
+  <style>
+      .nav-pills .nav-link { border-radius: 0.5rem; font-weight: 500; color: #495057; text-align: left; margin-bottom: 5px; }
+      .nav-pills .nav-link.active { background-color: #0d6efd; color: #fff; }
+      .nav-pills .nav-link i { margin-right: 10px; width: 20px; text-align: center; }
+      .tab-content { padding: 5px; }
+      .card { border: 1px solid #e9ecef; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); margin-bottom: 20px; }
+      .badge-soft-success { background-color: rgba(52, 195, 143, 0.18); color: #34c38f; }
+      .badge-soft-warning { background-color: rgba(241, 180, 76, 0.18); color: #f1b44c; }
+      .badge-soft-secondary { background-color: rgba(116, 120, 141, 0.18); color: #74788d; }
+  </style>
 </head>
 
 <body>
@@ -11,81 +22,151 @@
   <%- include('../partials/menu') %>
 
   <div class="page-content">
-    <div class="page-container">
+    <div class="container-fluid">
 
-      <!-- Header -->
-      <div class="page-title-box mb-3">
-        <h4 class="page-title">Filing Workspace</h4>
-        <p class="text-muted mb-0">Matter #<%= matterId %></p>
+      <div class="row mb-4 align-items-center">
+        <div class="col-sm-8">
+            <div class="page-title-box">
+                <h4 class="page-title">Filing Workspace</h4>
+                <p class="text-muted mb-0">Matter #<%= matterId %> &bull; Manage pleadings, evidence, and filing packs.</p>
+            </div>
+        </div>
+        <div class="col-sm-4 text-sm-end mt-2 mt-sm-0">
+             <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createPackModal">
+                <i class="mdi mdi-plus me-1"></i> New Pack
+            </button>
+            <a href="/filing/pack/1/export" target="_blank" class="btn btn-success">
+                <i class="mdi mdi-export me-1"></i> Export Pack
+            </a>
+        </div>
       </div>
 
-      <!-- Tabs -->
-      <ul class="nav nav-tabs" role="tablist">
-        <li class="nav-item">
-          <a class="nav-link active" data-bs-toggle="tab" href="#upload">
-            Upload Pleadings
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#merge">
-            Merge Pack
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#indexing">
-            Indexing
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#signatories">
-            Signatories
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#oath">
-            Oath
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#checklist">
-            Filing Review
-          </a>
-        </li>
-      </ul>
+      <div class="row">
+        
+        <div class="col-xl-3 col-lg-4">
+            
+            <div class="card">
+                <div class="card-body p-2">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
+                        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#upload">
+                            <i class="mdi mdi-cloud-upload"></i> Upload Pleadings
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#merge">
+                            <i class="mdi mdi-file-document-multiple"></i> Merge Pack
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#indexing">
+                            <i class="mdi mdi-format-list-numbered"></i> Indexing
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#signatories">
+                            <i class="mdi mdi-pen"></i> Signatories
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#oath">
+                            <i class="mdi mdi-hand-right"></i> Oath
+                        </button>
+                        <hr class="my-2">
+                        <button class="nav-link bg-light text-dark" data-bs-toggle="pill" data-bs-target="#checklist">
+                            <i class="mdi mdi-clipboard-check"></i> Filing Review
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-      <!-- Tab Content -->
-      <div class="tab-content mt-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Filing Status</h6>
+                    <div class="text-center">
+                        <% if(checklist.status === 'Completed') { %>
+                            <div class="badge badge-soft-success font-size-14 w-100 p-2">Ready to File</div>
+                        <% } else if(checklist.status === 'In Progress') { %>
+                            <div class="badge badge-soft-warning font-size-14 w-100 p-2">In Progress</div>
+                        <% } else { %>
+                            <div class="badge badge-soft-secondary font-size-14 w-100 p-2">Not Started</div>
+                        <% } %>
+                        <p class="text-muted mt-2 mb-0 font-size-12">
+                            Last update: <%= checklist.updated_at ? new Date(checklist.updated_at).toLocaleDateString() : 'Never' %>
+                        </p>
+                    </div>
+                </div>
+            </div>
 
-        <div id="upload" class="tab-pane fade show active">
-          <%- include('filing/upload') %>
         </div>
 
-        <div id="merge" class="tab-pane fade">
-          <%- include('filing/merge-pack') %>
+        <div class="col-xl-9 col-lg-8">
+            <div class="tab-content text-muted">
+                
+                <div id="upload" class="tab-pane fade show active">
+                    <%- include('filing/upload') %>
+                </div>
+
+                <div id="merge" class="tab-pane fade">
+                    <%- include('filing/merge-pack') %>
+                </div>
+
+                <div id="indexing" class="tab-pane fade">
+                    <%- include('filing/indexing') %>
+                </div>
+
+                <div id="signatories" class="tab-pane fade">
+                    <%- include('filing/signatories') %>
+                </div>
+
+                <div id="oath" class="tab-pane fade">
+                    <%- include('filing/oath') %>
+                </div>
+
+                <div id="checklist" class="tab-pane fade">
+                    <%- include('filing/checklist') %>
+                </div>
+
+            </div>
         </div>
 
-        <div id="indexing" class="tab-pane fade">
-          <%- include('filing/indexing') %>
-        </div>
-
-        <div id="signatories" class="tab-pane fade">
-          <%- include('filing/signatories') %>
-        </div>
-
-        <div id="oath" class="tab-pane fade">
-          <%- include('filing/oath') %>
-        </div>
-
-        <div id="checklist" class="tab-pane fade">
-          <%- include('filing/checklist') %>
-        </div>
-
-      </div>
-
-    </div>
-
-    <%- include('../partials/footer') %>
+      </div> </div> <%- include('../partials/footer') %>
   </div>
+</div>
+
+<div class="modal fade" id="createPackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Filing Pack</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/filing/<%= matterId %>/pack" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Pack Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Additional Affidavit Pack" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pack Type</label>
+                        <select name="pack_type" class="form-select">
+                            <option value="Main Filing">Main Filing Bundle</option>
+                            <option value="Additional Docs">Additional Documents</option>
+                            <option value="IA Pack">Interlocutory Application (IA)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Initial Documents (Optional)</label>
+                        <select name="selected_docs" class="form-select" multiple size="3">
+                            <% if(documents && documents.length > 0) { %>
+                                <% documents.forEach(doc => { %>
+                                    <option value="<%= doc.id %>"><%= doc.title %></option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>No documents uploaded yet</option>
+                            <% } %>
+                        </select>
+                        <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Create Pack</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <%- include('../partials/footer-scripts') %>
