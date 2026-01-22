@@ -168,6 +168,42 @@
         </div>
     </div>
 </div>
+<div class="card mt-4">
+  <div class="card-body">
+    <h6 class="card-title">Export History</h6>
+
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Download</th>
+        </tr>
+      </thead>
+      <tbody id="exportHistory"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+fetch(`/filing/pack/<%= packId %>/exports`)
+  .then(res => res.json())
+  .then(rows => {
+    const tbody = document.getElementById("exportHistory");
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.id}</td>
+        <td>${r.status}</td>
+        <td>${new Date(r.created_at).toLocaleString()}</td>
+        <td>
+          ${r.file_url ? `<a href="${r.file_url}" target="_blank">Download</a>` : '-'}
+        </td>
+      </tr>
+    `).join("");
+  });
+</script>
+
 
 <%- include('../partials/footer-scripts') %>
 </body>

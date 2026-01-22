@@ -375,3 +375,16 @@ exports.downloadVersion = async (req, res) => {
     res.status(500).send("Error downloading file");
   }
 };
+
+
+exports.saveIndexing = async (req, res) => {
+  res.json({ success: true });
+};
+
+exports.saveSignatories = async (req, res) => {
+  res.json({ success: true });
+};
+
+exports.saveOath = async (req, res) => {
+  res.json({ success: true });
+};
